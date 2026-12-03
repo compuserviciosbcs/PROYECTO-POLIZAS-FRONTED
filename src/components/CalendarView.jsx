@@ -1,16 +1,155 @@
 /* VISTAL GENERAL DE CALENDARIO */
+import { useState } from "react";
 import FullCalendar from "@fullcalendar/react";
-import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import dayGridPlugin from "@fullcalendar/daygrid";
-import resourceTimeGridPlugin from "@fullcalendar/resource-timegrid";
+import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import Swal from "sweetalert2";
 import { useCalendario } from "../services/useCalendario.js";
+import { useEmpresas } from "../services/useEmpresas.js";
+import { useTecnicos } from "../services/useIncidencias.js";
 import "../css/CalendarView.css";
 
+function NuevoEventoModal({ onClose, onCrear, empresas, tecnicos }) {
+  const [form, setForm] = useState({
+    empresaId: "",
+    tecnicoId: "",
+    titulo: "",
+    descripcion: "",
+    fechaInicio: "",
+    fechaFin: "",
+  });
+  const [guardando, setGuardando] = useState(false);
+
+  const handleChange = (campo) => (e) =>
+    setForm((f) => ({ ...f, [campo]: e.target.value }));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.titulo.trim() || !form.fechaInicio || !form.fechaFin) return;
+    if (form.fechaFin < form.fechaInicio) {
+      Swal.fire(
+        "Fechas inválidas",
+        "La fecha de fin no puede ser anterior a la de inicio.",
+        "warning",
+      );
+      return;
+    }
+    setGuardando(true);
+    const creado = await onCrear(form);
+    setGuardando(false);
+    if (creado) onClose();
+  };
+
+  return (
+    <div className="crm-modal-overlay" onClick={onClose}>
+      <div
+        className="crm-modal-content"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="crm-modal-header">
+          <h3>Agendar mantenimiento</h3>
+          <button
+            type="button"
+            className="crm-modal-close"
+            onClick={onClose}
+            aria-label="Cerrar"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form className="crm-modal-body" onSubmit={handleSubmit}>
+          <label className="cal-form-label">Título</label>
+          <input
+            className="cal-form-input"
+            type="text"
+            placeholder="Ej. Mantenimiento preventivo de red"
+            value={form.titulo}
+            onChange={handleChange("titulo")}
+            required
+          />
+
+          <label className="cal-form-label">Empresa</label>
+          <select
+            className="cal-form-input"
+            value={form.empresaId}
+            onChange={handleChange("empresaId")}
+          >
+            <option value="">Sin asignar</option>
+            {empresas.map((emp) => (
+              <option key={emp.id} value={emp.id}>
+                {emp.nombre}
+              </option>
+            ))}
+          </select>
+
+          <label className="cal-form-label">Técnico</label>
+          <select
+            className="cal-form-input"
+            value={form.tecnicoId}
+            onChange={handleChange("tecnicoId")}
+          >
+            <option value="">Sin asignar</option>
+            {tecnicos.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.nombre}
+              </option>
+            ))}
+          </select>
+
+          <label className="cal-form-label">Descripción</label>
+          <textarea
+            className="cal-form-input"
+            rows={3}
+            placeholder="Detalle del mantenimiento (opcional)"
+            value={form.descripcion}
+            onChange={handleChange("descripcion")}
+          />
+
+          <div className="cal-form-row">
+            <div>
+              <label className="cal-form-label">Inicio</label>
+              <input
+                className="cal-form-input"
+                type="datetime-local"
+                value={form.fechaInicio}
+                onChange={handleChange("fechaInicio")}
+                required
+              />
+            </div>
+            <div>
+              <label className="cal-form-label">Fin</label>
+              <input
+                className="cal-form-input"
+                type="datetime-local"
+                value={form.fechaFin}
+                onChange={handleChange("fechaFin")}
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            className="cal-btn-submit"
+            type="submit"
+            disabled={guardando}
+          >
+            {guardando ? "Guardando..." : "Agendar"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function CalendarView() {
-  const { eventos, loading, error, reagendar, eliminar } = useCalendario();
+  const { eventos, loading, error, crear, reagendar, eliminar } =
+    useCalendario();
+  const { empresas } = useEmpresas();
+  const tecnicos = useTecnicos();
+  const [modalAbierto, setModalAbierto] = useState(false);
 
   const handleEventChange = async (changeInfo) => {
     const { event } = changeInfo;
@@ -51,7 +190,23 @@ export default function CalendarView() {
   };
 
   return (
-    <div className="calendar-view-container">
+    <div className="cal-container">
+      <div className="cal-header">
+        <div>
+          <h1 className="cal-title">Calendario</h1>
+          <p className="cal-subtitle">
+            Mantenimientos e incidencias presenciales agendadas
+          </p>
+        </div>
+        <button
+          type="button"
+          className="cal-btn-primary"
+          onClick={() => setModalAbierto(true)}
+        >
+          + Agendar mantenimiento
+        </button>
+      </div>
+
       {loading && (
         <div className="calendar-loading">Cargando calendario...</div>
       )}
@@ -60,28 +215,37 @@ export default function CalendarView() {
       )}
 
       {!loading && !error && (
-        <FullCalendar
-          plugins={[
-            resourceTimelinePlugin,
-            dayGridPlugin,
-            resourceTimeGridPlugin,
-            listPlugin,
-            interactionPlugin,
-          ]}
-          initialView="dayGridMonth"
-          editable={true}
-          eventResizableFromStart={true}
-          headerToolbar={{
-            left: "prev,next today",
-            center: "title",
-            right: "dayGridMonth,timeGridWeek,listWeek",
-          }}
-          events={eventos}
-          eventChange={handleEventChange}
-          eventClick={handleEventClick}
-          eventTextColor="#fff"
-          locale="es"
-          schedulerLicenseKey="GPL-My-Project-Is-Open-Source"
+        <div className="cal-wrapper">
+          <FullCalendar
+            plugins={[
+              dayGridPlugin,
+              timeGridPlugin,
+              listPlugin,
+              interactionPlugin,
+            ]}
+            initialView="dayGridMonth"
+            editable={true}
+            eventResizableFromStart={true}
+            headerToolbar={{
+              left: "prev,next today",
+              center: "title",
+              right: "dayGridMonth,timeGridWeek,listWeek",
+            }}
+            events={eventos}
+            eventChange={handleEventChange}
+            eventClick={handleEventClick}
+            eventTextColor="#fff"
+            locale="es"
+          />
+        </div>
+      )}
+
+      {modalAbierto && (
+        <NuevoEventoModal
+          onClose={() => setModalAbierto(false)}
+          onCrear={crear}
+          empresas={empresas}
+          tecnicos={tecnicos}
         />
       )}
     </div>
