@@ -70,17 +70,64 @@ export default function GestionIncidencias() {
     setSlaSolucion(ticket.slaSolucion || "");
   };
 
+  const handleFechaCitaChange = (e) => {
+    const valor = e.target.value;
+    if (valor && new Date(`${valor}T00:00:00`).getDay() === 0) {
+      Swal.fire(
+        "Día no disponible",
+        "No se pueden agendar citas en domingo. Elige de lunes a viernes.",
+        "warning",
+      );
+      return;
+    }
+    setFechaCita(valor);
+  };
+
+  const handleHoraCitaChange = (e) => {
+    const valor = e.target.value;
+    if (valor && (valor < "08:30" || valor > "20:00")) {
+      Swal.fire(
+        "Horario fuera de rango",
+        "El horario de atención para citas es de 8:30 a.m. a 8:00 p.m.",
+        "warning",
+      );
+      return;
+    }
+    setHoraCita(valor);
+  };
+
   const handleGuardarDespacho = async () => {
+    const esPresencial =
+      selectedTicket.clasificacion === "Presencial" ||
+      selectedTicket.clasificacion === "presencial";
+
+    if (esPresencial && fechaCita && horaCita) {
+      const diaSemana = new Date(`${fechaCita}T00:00:00`).getDay();
+      if (diaSemana === 0) {
+        Swal.fire(
+          "Día no disponible",
+          "No se pueden agendar citas en domingo. Elige de lunes a viernes.",
+          "warning",
+        );
+        return;
+      }
+      if (horaCita < "08:30" || horaCita > "20:00") {
+        Swal.fire(
+          "Horario fuera de rango",
+          "El horario de atención para citas es de 8:30 a.m. a 8:00 p.m.",
+          "warning",
+        );
+        return;
+      }
+    }
+
     const payload = {
       estatus: "En Proceso",
       tecnico_id: tecnicoId || null,
       servicio_id: servicioId || null,
     };
 
-    if (
-      selectedTicket.clasificacion === "Presencial" ||
-      selectedTicket.clasificacion === "presencial"
-    ) {
+    if (esPresencial) {
       payload.cita = {
         fecha_cita: fechaCita,
         hora_cita: horaCita,
@@ -391,7 +438,7 @@ export default function GestionIncidencias() {
                             className="inc-modal-input"
                             type="date"
                             value={fechaCita}
-                            onChange={(e) => setFechaCita(e.target.value)}
+                            onChange={handleFechaCitaChange}
                           />
                         </div>
                         <div style={{ flex: 1 }}>
@@ -399,8 +446,10 @@ export default function GestionIncidencias() {
                           <input
                             className="inc-modal-input"
                             type="time"
+                            min="08:30"
+                            max="20:00"
                             value={horaCita}
-                            onChange={(e) => setHoraCita(e.target.value)}
+                            onChange={handleHoraCitaChange}
                           />
                         </div>
                       </div>

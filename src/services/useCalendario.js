@@ -2,9 +2,15 @@ import { useState, useEffect, useCallback } from "react";
 import Swal from "sweetalert2";
 import { calendarioService } from "../services/calendarioService.js";
 
-const COLOR_POR_TIPO = {
-  mantenimiento: { bg: "#2541b8", border: "#1a2f7a" },
-  incidencia: { bg: "#f97316", border: "#ea580c" },
+const COLOR_MANTENIMIENTO = { bg: "#2541b8", border: "#1a2f7a" };
+const COLOR_INCIDENCIA_ABIERTA = { bg: "#ef4444", border: "#b91c1c" };
+const COLOR_INCIDENCIA_EN_PROCESO = { bg: "#16a34a", border: "#15803d" };
+
+const colorDeEvento = (m) => {
+  if (m.tipo !== "incidencia") return COLOR_MANTENIMIENTO;
+  return m.incidencia_estatus === "abierto"
+    ? COLOR_INCIDENCIA_ABIERTA
+    : COLOR_INCIDENCIA_EN_PROCESO;
 };
 
 const mapEvento = (m) => ({
@@ -12,10 +18,8 @@ const mapEvento = (m) => ({
   title: m.titulo,
   start: m.fecha_inicio,
   end: m.fecha_fin,
-  backgroundColor:
-    COLOR_POR_TIPO[m.tipo]?.bg ?? COLOR_POR_TIPO.mantenimiento.bg,
-  borderColor:
-    COLOR_POR_TIPO[m.tipo]?.border ?? COLOR_POR_TIPO.mantenimiento.border,
+  backgroundColor: colorDeEvento(m).bg,
+  borderColor: colorDeEvento(m).border,
   extendedProps: {
     tipo: m.tipo,
     descripcion: m.descripcion,
@@ -23,6 +27,7 @@ const mapEvento = (m) => ({
     tecnicoNombre: m.tecnico_nombre,
     incidenciaId: m.incidencia_id,
     incidenciaTicket: m.incidencia_ticket,
+    incidenciaEstatus: m.incidencia_estatus,
     reagendado: Boolean(m.reagendado),
   },
 });

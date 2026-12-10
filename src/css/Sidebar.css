@@ -91,7 +91,7 @@
 }
 
 .sidebar-footer {
-  padding: 20px 24px 0;
+  padding: 16px 16px 4px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -99,6 +99,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .sidebar-user-avatar {
@@ -115,15 +118,26 @@
   flex-shrink: 0;
 }
 
+.sidebar-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
 .sidebar-user-name {
   font-size: 0.85rem;
   font-weight: 600;
   color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sidebar-user-role {
   font-size: 0.72rem;
   color: var(--sidebar-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Mobile */

@@ -1,3 +1,7 @@
+.swal2-container {
+  z-index: 10000 !important;
+}
+
 .swal2-popup {
   font-family: 'DM Sans', sans-serif !important;
   border-radius: 14px !important;

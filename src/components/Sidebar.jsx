@@ -73,9 +73,13 @@ export default function Sidebar() {
             <div className="sidebar-user-avatar">
               {user?.nombre?.charAt(0) ?? "A"}
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="sidebar-user-name">{user?.nombre ?? "Admin"}</div>
-              <div className="sidebar-user-role">{user?.email ?? ""}</div>
+            <div className="sidebar-user-info">
+              <div className="sidebar-user-name" title={user?.nombre ?? "Admin"}>
+                {user?.nombre ?? "Admin"}
+              </div>
+              <div className="sidebar-user-role" title={user?.email ?? ""}>
+                {user?.email ?? ""}
+              </div>
             </div>
             <button
               className="sidebar-logout-btn"

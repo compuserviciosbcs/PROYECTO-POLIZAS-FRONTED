@@ -164,6 +164,29 @@
   }
 }
 
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--crm-text-secondary);
+}
+
+.cal-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 .cal-wrapper {
   background: #fff;
   border: 1px solid var(--crm-border-color);
@@ -378,6 +401,78 @@
 .fc .fc-scroller::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 3px;
+}
+
+.cal-popup {
+  text-align: left;
+}
+
+.cal-popup-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.cal-popup-badge--red {
+  background: var(--crm-danger-light);
+  color: #b91c1c;
+}
+
+.cal-popup-badge--green {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.cal-popup-badge--blue {
+  background: #eef1fb;
+  color: var(--crm-primary-dark);
+}
+
+.cal-popup-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--crm-text-main);
+  margin: 0 0 12px;
+}
+
+.cal-popup-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--crm-border-light);
+  font-size: 0.85rem;
+}
+
+.cal-popup-row:last-of-type {
+  border-bottom: none;
+}
+
+.cal-popup-label {
+  color: var(--crm-text-muted);
+  font-weight: 500;
+}
+
+.cal-popup-value {
+  color: var(--crm-text-main);
+  font-weight: 600;
+  text-align: right;
+}
+
+.cal-popup-desc {
+  margin-top: 12px;
+  background: var(--crm-border-light);
+  border: 1px dashed var(--crm-border-color);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: var(--crm-text-secondary);
+  line-height: 1.4;
 }
 
 .crm-modal-overlay {

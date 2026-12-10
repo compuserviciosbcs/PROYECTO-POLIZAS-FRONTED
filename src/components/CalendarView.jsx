@@ -11,6 +11,16 @@ import { useEmpresas } from "../services/useEmpresas.js";
 import { useTecnicos } from "../services/useIncidencias.js";
 import "../css/CalendarView.css";
 
+function dentroDeHorarioHabil(fechaHoraLocal) {
+  if (!fechaHoraLocal) return true;
+  const [fecha, hora] = fechaHoraLocal.split("T");
+  if (!fecha || !hora) return true;
+  const diaSemana = new Date(`${fecha}T00:00:00`).getDay();
+  if (diaSemana === 0) return false;
+  const horaMin = hora.slice(0, 5);
+  return horaMin >= "08:30" && horaMin <= "20:00";
+}
+
 function NuevoEventoModal({ onClose, onCrear, empresas, tecnicos }) {
   const [form, setForm] = useState({
     empresaId: "",
@@ -25,6 +35,19 @@ function NuevoEventoModal({ onClose, onCrear, empresas, tecnicos }) {
   const handleChange = (campo) => (e) =>
     setForm((f) => ({ ...f, [campo]: e.target.value }));
 
+  const handleFechaChange = (campo) => (e) => {
+    const valor = e.target.value;
+    if (valor && !dentroDeHorarioHabil(valor)) {
+      Swal.fire(
+        "Fuera de horario hábil",
+        "Los mantenimientos se agendan de lunes a viernes, de 8:30 a.m. a 8:00 p.m.",
+        "warning",
+      );
+      return;
+    }
+    setForm((f) => ({ ...f, [campo]: valor }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.titulo.trim() || !form.fechaInicio || !form.fechaFin) return;
@@ -32,6 +55,17 @@ function NuevoEventoModal({ onClose, onCrear, empresas, tecnicos }) {
       Swal.fire(
         "Fechas inválidas",
         "La fecha de fin no puede ser anterior a la de inicio.",
+        "warning",
+      );
+      return;
+    }
+    if (
+      !dentroDeHorarioHabil(form.fechaInicio) ||
+      !dentroDeHorarioHabil(form.fechaFin)
+    ) {
+      Swal.fire(
+        "Horario fuera de rango",
+        "Los mantenimientos se agendan de lunes a viernes, de 8:30 a.m. a 8:00 p.m.",
         "warning",
       );
       return;
@@ -115,7 +149,7 @@ function NuevoEventoModal({ onClose, onCrear, empresas, tecnicos }) {
                 className="cal-form-input"
                 type="datetime-local"
                 value={form.fechaInicio}
-                onChange={handleChange("fechaInicio")}
+                onChange={handleFechaChange("fechaInicio")}
                 required
               />
             </div>
@@ -125,7 +159,7 @@ function NuevoEventoModal({ onClose, onCrear, empresas, tecnicos }) {
                 className="cal-form-input"
                 type="datetime-local"
                 value={form.fechaFin}
-                onChange={handleChange("fechaFin")}
+                onChange={handleFechaChange("fechaFin")}
                 required
               />
             </div>
@@ -145,8 +179,7 @@ function NuevoEventoModal({ onClose, onCrear, empresas, tecnicos }) {
 }
 
 export default function CalendarView() {
-  const { eventos, loading, error, crear, reagendar, eliminar } =
-    useCalendario();
+  const { eventos, loading, error, crear, reagendar } = useCalendario();
   const { empresas } = useEmpresas();
   const tecnicos = useTecnicos();
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -163,29 +196,39 @@ export default function CalendarView() {
   const handleEventClick = (clickInfo) => {
     const { extendedProps, title } = clickInfo.event;
     const esIncidencia = extendedProps.tipo === "incidencia";
+    const esAbierta = esIncidencia && extendedProps.incidenciaEstatus === "abierto";
+
+    const badgeClase = esIncidencia
+      ? esAbierta
+        ? "cal-popup-badge cal-popup-badge--red"
+        : "cal-popup-badge cal-popup-badge--green"
+      : "cal-popup-badge cal-popup-badge--blue";
+
+    const badgeTexto = esIncidencia
+      ? esAbierta
+        ? "Sin procesar"
+        : "En proceso"
+      : "Mantenimiento";
 
     Swal.fire({
-      title: esIncidencia
-        ? `🟠 Incidencia — ${extendedProps.incidenciaTicket}`
-        : `🔵 Mantenimiento`,
+      title: esIncidencia ? `Incidencia ${extendedProps.incidenciaTicket}` : "Mantenimiento",
       html: `
-        <p style="text-align:left;font-size:.9rem;color:#374151;margin-bottom:8px">
-          <strong>${title}</strong>
-        </p>
-        <p style="text-align:left;font-size:.85rem;color:#6b7280">
-          Empresa: ${extendedProps.empresaNombre || "—"}<br/>
-          Técnico: ${extendedProps.tecnicoNombre || "Sin asignar"}<br/>
-          ${extendedProps.descripcion ? `Detalle: ${extendedProps.descripcion}` : ""}
-        </p>
+        <div class="cal-popup">
+          <span class="${badgeClase}">${badgeTexto}</span>
+          <p class="cal-popup-title">${title}</p>
+          <div class="cal-popup-row">
+            <span class="cal-popup-label">Empresa</span>
+            <span class="cal-popup-value">${extendedProps.empresaNombre || "—"}</span>
+          </div>
+          <div class="cal-popup-row">
+            <span class="cal-popup-label">Técnico</span>
+            <span class="cal-popup-value">${extendedProps.tecnicoNombre || "Sin asignar"}</span>
+          </div>
+          ${extendedProps.descripcion ? `<div class="cal-popup-desc">${extendedProps.descripcion}</div>` : ""}
+        </div>
       `,
-      icon: esIncidencia ? "warning" : "info",
       confirmButtonColor: "#2541b8",
       confirmButtonText: "Cerrar",
-      showDenyButton: true,
-      denyButtonText: "Eliminar evento",
-      denyButtonColor: "#ef4444",
-    }).then((r) => {
-      if (r.isDenied) eliminar(clickInfo.event.id);
     });
   };
 
@@ -205,6 +248,21 @@ export default function CalendarView() {
         >
           + Agendar mantenimiento
         </button>
+      </div>
+
+      <div className="cal-legend">
+        <span className="cal-legend-item">
+          <span className="cal-legend-dot" style={{ background: "#ef4444" }} />
+          Incidencia sin procesar
+        </span>
+        <span className="cal-legend-item">
+          <span className="cal-legend-dot" style={{ background: "#16a34a" }} />
+          Incidencia en proceso
+        </span>
+        <span className="cal-legend-item">
+          <span className="cal-legend-dot" style={{ background: "#2541b8" }} />
+          Mantenimiento
+        </span>
       </div>
 
       {loading && (
