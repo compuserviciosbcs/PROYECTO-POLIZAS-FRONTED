@@ -1,0 +1,198 @@
+:root {
+  --crm-bg-main: #f8fafc;
+  --crm-text-main: #0f172a;
+  --crm-text-secondary: #334155;
+  --crm-text-muted: #64748b;
+  --crm-border-color: #e2e8f0;
+  --crm-border-light: #f1f5f9;
+  --crm-primary: #2541b8;
+  --crm-primary-dark: #1a2f7a;
+  --crm-danger: #dc2626;
+  --crm-danger-light: #fef2f2;
+}
+
+.aj-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 10px;
+  font-family: "Inter", "DM Sans", sans-serif;
+}
+
+.aj-header {
+  margin-bottom: 20px;
+}
+
+.aj-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--crm-text-main);
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.aj-subtitle {
+  font-size: 0.875rem;
+  color: var(--crm-text-muted);
+  margin: 0;
+  max-width: 680px;
+  line-height: 1.5;
+}
+
+.aj-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.aj-input {
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid var(--crm-border-color);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.875rem;
+  color: var(--crm-text-main);
+  outline: none;
+}
+
+.aj-input:focus {
+  border-color: var(--crm-primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.aj-btn-add {
+  background: var(--crm-primary);
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.aj-btn-add:hover {
+  background: var(--crm-primary-dark);
+}
+
+.aj-btn-add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.aj-status {
+  padding: 20px;
+  text-align: center;
+  color: var(--crm-text-muted);
+  font-size: 0.875rem;
+}
+
+.aj-status--error {
+  color: var(--crm-danger);
+}
+
+.aj-table-wrap {
+  background: #fff;
+  border: 1px solid var(--crm-border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.aj-empty {
+  padding: 48px;
+  text-align: center;
+  color: var(--crm-text-muted);
+  font-size: 0.875rem;
+}
+
+.aj-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--crm-border-light);
+  gap: 16px;
+}
+
+.aj-row:last-child {
+  border-bottom: none;
+}
+
+.aj-row:hover {
+  background: #f8fafc;
+}
+
+.aj-col-telefono {
+  width: 28%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--crm-text-main);
+}
+
+.aj-col-etiqueta {
+  flex: 1;
+  font-size: 0.875rem;
+  color: var(--crm-text-secondary);
+}
+
+.aj-muted {
+  color: var(--crm-text-muted);
+  font-style: italic;
+}
+
+.aj-col-estado {
+  width: 110px;
+}
+
+.aj-badge {
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aj-badge--activo {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.aj-badge--inactivo {
+  background: var(--crm-border-light);
+  color: var(--crm-text-muted);
+}
+
+.aj-col-actions {
+  width: 90px;
+  text-align: right;
+}
+
+.aj-btn-delete {
+  background: none;
+  border: 1px solid var(--crm-border-color);
+  color: var(--crm-danger);
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.aj-btn-delete:hover {
+  background: var(--crm-danger-light);
+  border-color: #fca5a5;
+}
+
+@media (max-width: 640px) {
+  .aj-row {
+    flex-wrap: wrap;
+  }
+  .aj-col-telefono,
+  .aj-col-etiqueta {
+    width: 100%;
+  }
+}

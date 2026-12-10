@@ -12,6 +12,7 @@ const navItems = [
   { path: "/incidencias", label: "INCIDENCIAS" },
   { path: "/historial", label: "HISTORIAL DE INCIDENCIAS" },
   { path: "/calendario", label: "CALENDARIO MANTENIMIENTOS" },
+  { path: "/ajustes", label: "AJUSTES" },
 ];
 
 export default function Sidebar() {

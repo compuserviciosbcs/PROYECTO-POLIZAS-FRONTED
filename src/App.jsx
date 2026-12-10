@@ -16,6 +16,7 @@ import CalendarView from "./components/CalendarView.jsx";
 import DirectorioEmpresas from "./components/DirectorioEmpresas.jsx";
 import GestionIncidencias from "./components/GestionIncidencias.jsx";
 import HistorialIncidencias from "./components/HistorialIncidencias.jsx";
+import AjustesSoporteCS from "./components/AjustesSoporteCS.jsx";
 import { useServicios } from "./services/useServicios.js";
 import { usePolicies } from "./services/usePolicies.js";
 import "./App.css";
@@ -105,6 +106,7 @@ export default function App() {
               <Route path="/polizas" element={<PolizasPage />} />
               <Route path="/incidencias" element={<GestionIncidencias />} />
               <Route path="/historial" element={<HistorialIncidencias />} />
+              <Route path="/ajustes" element={<AjustesSoporteCS />} />
               <Route
                 path="*"
                 element={
