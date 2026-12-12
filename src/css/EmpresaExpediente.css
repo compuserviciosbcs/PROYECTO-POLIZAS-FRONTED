@@ -587,6 +587,8 @@
   border-top: 1px solid #e2e8f0;
   display: flex;
   justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .btn-download-report {
@@ -612,4 +614,15 @@
 
 .btn-download-report:active {
   transform: translateY(1px);
+}
+
+.btn-download-report--secondary {
+  background-color: #fff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-download-report--secondary:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
 }

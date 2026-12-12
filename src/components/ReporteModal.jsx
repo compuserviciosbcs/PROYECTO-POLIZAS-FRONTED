@@ -2,6 +2,19 @@ import { useState } from "react";
 import Swal from "sweetalert2";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { COMPUSERVICIOS_LOGO_PNG } from "../assets/compuserviciosLogoBase64.js";
+
+const BRAND = {
+  navy: [10, 22, 40],
+  azul: [13, 71, 161],
+  cian: [0, 180, 216],
+  naranja: [255, 107, 53],
+  rojo: [198, 40, 40],
+  verde: [46, 125, 50],
+  amarillo: [180, 120, 10],
+  grisTexto: [100, 116, 139],
+  grisFondo: [248, 250, 252],
+};
 
 const ESTATUS_CONFIG = {
   abierto: { label: "Abierto" },
@@ -46,34 +59,42 @@ export default function ReporteModal({ empresa, onClose }) {
     try {
       const doc = new jsPDF();
 
-      doc.setFillColor(30, 41, 59);
-      doc.rect(0, 0, 210, 24, "F");
+      /* Encabezado de marca */
+      doc.setFillColor(...BRAND.navy);
+      doc.rect(0, 0, 210, 26, "F");
+
+      doc.addImage(COMPUSERVICIOS_LOGO_PNG, "PNG", 14, 8, 30, 9.9);
 
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14);
+      doc.setFontSize(13);
       doc.setFont("helvetica", "bold");
-      doc.text("REPORTE DE INCIDENCIAS Y TICKETS", 14, 15);
+      doc.text("REPORTE DE INCIDENCIAS Y TICKETS", 50, 15.5);
 
-      doc.setFontSize(9);
+      doc.setFontSize(8);
       doc.setFont("helvetica", "normal");
-      doc.text(`Generado: ${formatDateInput(new Date())}`, 196, 15, {
+      doc.setTextColor(184, 196, 217);
+      doc.text(`Generado: ${formatDateInput(new Date())}`, 196, 15.5, {
         align: "right",
       });
 
+      doc.setFillColor(...BRAND.cian);
+      doc.rect(0, 26, 210, 1.3, "F");
+
       /* Información de la empresa */
-      doc.setTextColor(30, 41, 59);
+      doc.setTextColor(...BRAND.navy);
       doc.setFontSize(12);
       doc.setFont("helvetica", "bold");
       doc.text(empresa.nombre || "Empresa", 14, 34);
 
       doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(100, 116, 139);
+      doc.setTextColor(...BRAND.grisTexto);
       doc.text(
         `RFC: ${empresa.rfc || "—"}  |  Contacto: ${empresa.contactoPrincipal || "—"}  |  Tel: ${empresa.telefono || "—"}`,
         14,
         40,
       );
+      doc.setFont("helvetica", "italic");
       doc.text(
         `Periodo evaluado: ${desde || "Inicio"} hasta ${hasta || "Hoy"}`,
         14,
@@ -89,14 +110,25 @@ export default function ReporteModal({ empresa, onClose }) {
         (i) => i.estatus === "abierto" || i.estatus === "pendiente",
       ).length;
 
-      doc.setFillColor(248, 250, 252);
-      doc.roundedRect(14, 51, 182, 14, 2, 2, "F");
+      const statCard = (x, label, value, color) => {
+        doc.setFillColor(...BRAND.grisFondo);
+        doc.roundedRect(x, 52, 58, 16, 2, 2, "F");
+        doc.setFillColor(...color);
+        doc.rect(x, 52, 1.6, 16, "F");
 
-      doc.setFontSize(9);
-      doc.setTextColor(51, 65, 85);
-      doc.text(`Tickets en periodo: ${total}`, 22, 60);
-      doc.text(`Solucionados: ${resueltos}`, 85, 60);
-      doc.text(`Pendientes/Abiertos: ${pendientes}`, 145, 60);
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(...BRAND.grisTexto);
+        doc.text(label.toUpperCase(), x + 6, 59);
+
+        doc.setFontSize(15);
+        doc.setTextColor(...color);
+        doc.text(String(value), x + 6, 66);
+      };
+
+      statCard(14, "Tickets en periodo", total, BRAND.navy);
+      statCard(76, "Solucionados", resueltos, BRAND.verde);
+      statCard(138, "Pendientes/Abiertos", pendientes, BRAND.naranja);
 
       /* FILAs para la tabla */
       const rows = incidenciasFiltradas.map((inc) => {
@@ -116,7 +148,7 @@ export default function ReporteModal({ empresa, onClose }) {
       });
 
       autoTable(doc, {
-        startY: 70,
+        startY: 76,
         head: [
           [
             "Ticket",
@@ -146,32 +178,35 @@ export default function ReporteModal({ empresa, onClose }) {
               ],
         styles: { fontSize: 7.5, cellPadding: 2.5 },
         headStyles: {
-          fillColor: [37, 65, 184],
+          fillColor: BRAND.navy,
           textColor: 255,
           fontStyle: "bold",
         },
-        alternateRowStyles: { fillColor: [248, 250, 252] },
+        alternateRowStyles: { fillColor: BRAND.grisFondo },
         columnStyles: {
           0: { cellWidth: 20, fontStyle: "bold" },
-          1: { cellWidth: 18 },
-          2: { cellWidth: 26 },
+          1: { cellWidth: 23 },
+          2: { cellWidth: 25 },
           3: { cellWidth: "auto" },
-          4: { cellWidth: 24 },
-          5: { cellWidth: 26 },
+          4: { cellWidth: 22 },
+          5: { cellWidth: 24 },
           6: { cellWidth: 22 },
-          7: { cellWidth: 16 },
+          7: { cellWidth: 14 },
         },
         didParseCell: (data) => {
           if (data.section === "body" && data.column.index === 6) {
             const raw = String(data.cell.raw).toLowerCase();
-            if (raw.includes("solucionado")) {
-              data.cell.styles.textColor = [22, 101, 52];
+            if (raw.includes("no solucionado") || raw.includes("no_solucionado")) {
+              data.cell.styles.textColor = BRAND.rojo;
+              data.cell.styles.fontStyle = "bold";
+            } else if (raw.includes("solucionado")) {
+              data.cell.styles.textColor = BRAND.verde;
               data.cell.styles.fontStyle = "bold";
             } else if (raw.includes("abierto")) {
-              data.cell.styles.textColor = [185, 28, 28];
+              data.cell.styles.textColor = BRAND.rojo;
               data.cell.styles.fontStyle = "bold";
             } else if (raw.includes("pendiente")) {
-              data.cell.styles.textColor = [146, 64, 14];
+              data.cell.styles.textColor = BRAND.amarillo;
               data.cell.styles.fontStyle = "bold";
             }
           }
@@ -181,10 +216,19 @@ export default function ReporteModal({ empresa, onClose }) {
       let detalleY = (doc.lastAutoTable?.finalY || 70) + 10;
       const pageHeight = doc.internal.pageSize.getHeight();
 
+      const colorPorEstatus = (estatus) => {
+        if (estatus === "solucionado") return BRAND.verde;
+        if (estatus === "no_solucionado" || estatus === "no solucionado")
+          return BRAND.rojo;
+        if (estatus === "abierto") return BRAND.rojo;
+        if (estatus === "pendiente") return BRAND.amarillo;
+        return BRAND.grisTexto;
+      };
+
       if (incidenciasFiltradas.length > 0) {
         doc.setFontSize(11);
         doc.setFont("helvetica", "bold");
-        doc.setTextColor(30, 41, 59);
+        doc.setTextColor(...BRAND.navy);
         doc.text("Detalle de solicitudes", 14, detalleY);
         detalleY += 6;
 
@@ -194,12 +238,14 @@ export default function ReporteModal({ empresa, onClose }) {
             detalleY = 20;
           }
 
-          doc.setFillColor(248, 250, 252);
+          doc.setFillColor(...BRAND.grisFondo);
           doc.roundedRect(14, detalleY - 4, 182, 26, 2, 2, "F");
+          doc.setFillColor(...colorPorEstatus(inc.estatus));
+          doc.rect(14, detalleY - 4, 1.6, 26, "F");
 
           doc.setFontSize(9);
           doc.setFont("helvetica", "bold");
-          doc.setTextColor(30, 41, 59);
+          doc.setTextColor(...BRAND.navy);
           doc.text(
             `${inc.ticket || "—"}  ·  ${inc.asunto || "—"}`,
             18,
@@ -208,7 +254,7 @@ export default function ReporteModal({ empresa, onClose }) {
 
           doc.setFontSize(8);
           doc.setFont("helvetica", "normal");
-          doc.setTextColor(100, 116, 139);
+          doc.setTextColor(...BRAND.grisTexto);
           doc.text(
             `Solicitante: ${inc.usuarioAfectado || "—"}  |  Técnico: ${inc.tecnico || "—"}  |  Servicio: ${inc.servicioNombre || "—"} (${inc.servicioTipoNombre || "—"})`,
             18,
@@ -227,6 +273,34 @@ export default function ReporteModal({ empresa, onClose }) {
 
           detalleY += 32;
         });
+      }
+
+      if (detalleY > pageHeight - 20) {
+        doc.addPage();
+        detalleY = 20;
+      }
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "italic");
+      doc.setTextColor(...BRAND.grisTexto);
+      doc.text(
+        "CompuServicios BCS · Soluciones tecnológicas a tu alcance · La Paz, Baja California Sur",
+        105,
+        detalleY + 6,
+        { align: "center" },
+      );
+
+      const totalPaginas = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPaginas; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(...BRAND.grisTexto);
+        doc.text(
+          `CompuServicios BCS · Página ${i} de ${totalPaginas}`,
+          105,
+          pageHeight - 8,
+          { align: "center" },
+        );
       }
 
       const nombreSanitizado = (empresa.nombre || "empresa")

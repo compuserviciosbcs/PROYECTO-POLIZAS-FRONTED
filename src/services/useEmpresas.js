@@ -54,7 +54,9 @@ const mapIncidenciaResumen = (i) => ({
   usuarioAfectado: i.usuario_nombre ?? "—",
   usuarioTelefono: i.usuario_telefono ?? "",
   polizaAsociada: i.poliza_nombre ?? "",
+  polizaDescuento: i.poliza_descuento != null ? Number(i.poliza_descuento) : 0,
   servicioNombre: i.servicio_nombre ?? "",
+  servicioCosto: i.servicio_costo != null ? Number(i.servicio_costo) : null,
   servicioTipoNombre: i.servicio_tipo_nombre ?? "",
 });
 

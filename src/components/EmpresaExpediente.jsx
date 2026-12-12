@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
 import ReporteModal from "./ReporteModal";
+import ComparativaModal from "./ComparativaModal";
 import "../css/EmpresaExpediente.css";
 
 const TABS = [
@@ -277,6 +278,7 @@ export default function EmpresaExpediente({
   const [usuarioModal, setUsuarioModal] = useState(null);
   const [vincularModal, setVincularModal] = useState(false);
   const [reporteModal, setReporteModal] = useState(false);
+  const [comparativaModal, setComparativaModal] = useState(false);
 
   const update = (patch) => onUpdateEmpresa({ ...empresa, ...patch });
 
@@ -685,12 +687,39 @@ export default function EmpresaExpediente({
           </svg>
           Descargar reporte
         </button>
+
+        <button
+          className="btn-download-report btn-download-report--secondary"
+          onClick={() => setComparativaModal(true)}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 3v18h18" />
+            <path d="M18 17V9M13 17V5M8 17v-4" />
+          </svg>
+          Reporte de comparativa
+        </button>
       </div>
 
       {reporteModal && (
         <ReporteModal
           empresa={empresa}
           onClose={() => setReporteModal(false)}
+        />
+      )}
+
+      {comparativaModal && (
+        <ComparativaModal
+          empresa={empresa}
+          onClose={() => setComparativaModal(false)}
         />
       )}
     </div>
